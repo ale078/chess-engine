@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#17251e">
+    <title>Ajedrez — Chess Engine</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="game">
+        <header class="heading">
+            <p class="eyebrow">MOTOR DE AJEDREZ · V1.0</p>
+            <h1>Ajedrez</h1>
+            <p class="subtitle">Una partida contra tu motor local.</p>
+        </header>
+
+        <div class="game-layout">
+            <section class="board-panel" aria-label="Partida de ajedrez">
+                <div class="player-label"><span class="player-dot dark-dot"></span> Motor <span class="player-side">Negras</span></div>
+                <div id="board" role="group" aria-label="Tablero de ajedrez"></div>
+                <div class="player-label"><span class="player-dot light-dot"></span> Tú <span class="player-side">Blancas</span></div>
+            </section>
+
+            <aside class="side-panel">
+                <h2>Tu partida</h2>
+                <p id="status" role="status" aria-live="polite"></p>
+                <div class="controls">
+                    <button id="undo-button" class="button secondary" type="button" disabled>Deshacer turno</button>
+                    <button id="reset-button" class="button primary" type="button">Nueva partida</button>
+                </div>
+                <p class="hint">Selecciona una pieza blanca y luego la casilla de destino. Las promociones se hacen a dama.</p>
+            </aside>
+        </div>
+        <footer>Chess Engine <span>·</span> v1.0.0</footer>
+    </main>
+    <script src="app.js"></script>
+</body>
+</html>
