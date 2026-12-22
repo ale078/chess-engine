@@ -8,7 +8,7 @@ from flask import Flask, jsonify, request, send_from_directory
 from search import get_best_move
 
 GUI_PATH = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'gui'))
-app = Flask(__name__, static_folder=GUI_PATH)
+app = Flask(__name__, static_folder=GUI_PATH, static_url_path='/static')
 
 
 def load_board(data):

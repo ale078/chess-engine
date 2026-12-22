@@ -1,4 +1,4 @@
-# Chess Engine — v1.0.0
+# Chess Engine — v1.0.1
 
 Motor de ajedrez local con búsqueda minimax y poda alpha-beta. La interfaz web permite jugar con blancas contra el motor, deshacer el turno completo o iniciar una partida nueva. Las reglas y los movimientos legales se validan con `python-chess`.
 

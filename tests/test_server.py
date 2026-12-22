@@ -19,7 +19,20 @@ class ChessApiTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertIn(b'Ajedrez', response.data)
+        self.assertIn(b'/static/style.css', response.data)
+        self.assertIn(b'/static/app.js', response.data)
         response.close()
+
+    def test_static_assets_are_served(self):
+        for path, content in (
+            ('/static/style.css', b'#board'),
+            ('/static/app.js', b'DOMContentLoaded'),
+        ):
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertEqual(response.status_code, 200)
+                self.assertIn(content, response.data)
+                response.close()
 
     def test_legal_move_returns_updated_position(self):
         response = self.client.post('/move', json={
