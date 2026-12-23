@@ -1,20 +1,31 @@
 document.addEventListener('DOMContentLoaded', () => {
+    // Elementos de la página que se actualizan durante la partida.
     const boardElement = document.getElementById('board');
     const statusElement = document.getElementById('status');
     const resetButton = document.getElementById('reset-button');
     const undoButton = document.getElementById('undo-button');
+    // FEN inicial: describe las piezas, el turno y otros datos de la posición.
     const startFen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
     const symbols = {
         K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘', P: '♙',
         k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟'
     };
 
+    // Estado de la partida. La API valida y devuelve la posición FEN después de cada jugada.
     let fen = startFen;
+    // Casilla seleccionada en notación algebraica (por ejemplo, "e2").
     let selected = null;
+    // Guarda la posición anterior a cada jugada humana para deshacer el turno completo.
     let history = [];
+    // Mientras la API responde, se bloquean las casillas y los controles.
     let busy = false;
+    // Permite descartar respuestas antiguas si la partida se reinicia o se deshace.
     let requestId = 0;
 
+    /**
+     * Convierte la parte de piezas de un FEN en una matriz de 8 filas por 8 columnas.
+     * Las letras son piezas y los dígitos representan casillas vacías consecutivas.
+     */
     function boardFromFen(position) {
         return position.split(' ')[0].split('/').map((rank) => {
             const squares = [];
@@ -29,6 +40,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    /**
+     * Vuelve a dibujar el tablero desde el FEN actual y sincroniza los controles.
+     * El índice [0][0] representa a8; las columnas van de a a h.
+     */
     function render() {
         const squares = boardFromFen(fen);
         boardElement.replaceChildren();
@@ -53,11 +68,13 @@ document.addEventListener('DOMContentLoaded', () => {
         resetButton.disabled = busy;
     }
 
+    /** Actualiza el mensaje visible; `state` sirve para aplicar estilos como jaque o error. */
     function setStatus(message, state) {
         statusElement.textContent = message;
         statusElement.dataset.state = state || '';
     }
 
+    /** Muestra el turno, el jaque o el resultado usando los datos que devuelve el servidor. */
     function describePosition(position) {
         if (position.game_over) {
             const result = position.result === '1-0'
@@ -72,6 +89,10 @@ document.addEventListener('DOMContentLoaded', () => {
         setStatus(position.check ? `Jaque. Juegan ${turn}.` : `Juegan ${turn}.`, position.check ? 'check' : '');
     }
 
+    /**
+     * Envía una posición al servidor y devuelve el JSON de respuesta.
+     * Las respuestas HTTP de error se convierten en excepciones para mostrarlas en la interfaz.
+     */
     async function postPosition(endpoint, body) {
         const response = await fetch(endpoint, {
             method: 'POST',
@@ -83,16 +104,22 @@ document.addEventListener('DOMContentLoaded', () => {
         return result;
     }
 
+    /**
+     * Juega desde `from` hasta `to`, y luego solicita la respuesta del motor.
+     * Las casillas se envían en UCI (por ejemplo, "e2e4"); los peones promocionan a dama.
+     */
     async function makeHumanMove(from, to) {
         const id = ++requestId;
         busy = true;
         selected = null;
         render();
         try {
+            // La fila del tablero va de arriba abajo; la fila algebraica va de 8 a 1.
             const movingPiece = boardFromFen(fen)[8 - Number(from[1])][from.charCodeAt(0) - 97];
             const promotes = movingPiece === 'P' && (to[1] === '8' || to[1] === '1');
             const move = `${from}${to}${promotes ? 'q' : ''}`;
             const humanPosition = await postPosition('/move', { fen, move });
+            // Ignora una respuesta tardía si el usuario ya cambió la partida.
             if (id !== requestId) return;
             history.push(fen);
             fen = humanPosition.fen;
@@ -114,6 +141,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    /**
+     * Primer clic selecciona una pieza blanca; el siguiente intenta moverla.
+     * El servidor determina si el movimiento es legal.
+     */
     function handleSquareClick(square, piece) {
         if (busy) return;
         const turn = fen.split(' ')[1];
@@ -132,6 +163,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    /** Empieza una partida nueva e invalida cualquier solicitud que siga en curso. */
     function resetGame() {
         requestId++;
         busy = false;
@@ -142,6 +174,7 @@ document.addEventListener('DOMContentLoaded', () => {
         render();
     }
 
+    /** Restaura la posición anterior al último turno humano y la respuesta del motor. */
     function undoMove() {
         if (busy || history.length === 0) return;
         requestId++;

@@ -40,6 +40,7 @@ h1 { margin: 0; font-size: clamp(36px, 7vw, 56px); letter-spacing: -.05em; }
 #board {
     display: grid;
     grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-template-rows: repeat(8, minmax(0, 1fr));
     width: 100%;
     aspect-ratio: 1;
     overflow: hidden;
